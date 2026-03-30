@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2D1B4E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="RECALARMZ - Suivi chiffre d'affaires alarmes" />
+  <title>RECALARMZ</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Particules animées -->
+  <div id="particles-container" aria-hidden="true"></div>
+
+  <!-- ===================== PAGE: DASHBOARD ===================== -->
+  <div id="page-dashboard" class="page active">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo-area">
+          <span class="logo-icon">🔐</span>
+          <h1 class="app-title">REC<span class="title-accent">ALARM</span></h1>
+        </div>
+        <div class="month-badge" id="current-month-label">— 2025</div>
+      </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="dashboard-main">
+
+      <!-- Cercle CA mensuel -->
+      <section class="ca-circle-section">
+        <div class="ca-circle-wrapper">
+          <svg class="ca-ring" viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="ring-bg" cx="80" cy="80" r="68" />
+            <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="68"
+              stroke-dasharray="427" stroke-dashoffset="427" />
+          </svg>
+          <div class="ca-inner">
+            <span class="ca-label">CA Mensuel</span>
+            <span class="ca-amount" id="ca-mensuel">0,00 €</span>
+            <span class="ca-sub" id="ca-objectif-pct">0% objectif</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats grille -->
+      <section class="stats-grid-section">
+        <h2 class="section-title">Statistiques du mois</h2>
+        <div class="stats-grid" id="stats-grid">
+          <!-- Rempli par JS -->
+        </div>
+        <div class="km-stat glass-card" id="km-stat">
+          <span class="km-icon">🚗</span>
+          <span class="km-label">Kilomètres</span>
+          <span class="km-value" id="total-km">0 km</span>
+        </div>
+      </section>
+
+      <!-- Sélecteur de mois -->
+      <section class="month-nav glass-card">
+        <button class="nav-btn" id="btn-prev-month" aria-label="Mois précédent">‹</button>
+        <div class="month-display">
+          <span id="month-nav-label">Janvier 2025</span>
+        </div>
+        <button class="nav-btn" id="btn-next-month" aria-label="Mois suivant">›</button>
+      </section>
+
+      <!-- Liste des jours du mois -->
+      <section class="days-list-section">
+        <h2 class="section-title">Journées</h2>
+        <div id="days-list" class="days-list">
+          <p class="empty-state">Aucune mission ce mois-ci</p>
+        </div>
+      </section>
+
+      <!-- Boutons d'action -->
+      <div class="action-buttons">
+        <button class="btn-primary" id="btn-add-mission">
+          <span class="btn-icon">+</span>
+          Ajouter mission
+        </button>
+        <button class="btn-secondary" id="btn-synthese-ca">
+          <span class="btn-icon">📊</span>
+          Synthèse CA
+        </button>
+      </div>
+
+    </main>
+  </div><!-- /page-dashboard -->
+
+  <!-- ===== MODAL : Choix PDF ===== -->
+  <div id="modal-pdf-choice" class="pdf-modal-overlay" role="dialog" aria-modal="true">
+    <div class="pdf-modal">
+      <div class="pdf-modal-handle"></div>
+      <p class="pdf-modal-title">📊 Synthèse CA</p>
+
+      <button class="pdf-modal-btn" id="btn-choice-mensuel">
+        <span class="pdf-modal-btn-icon">📅</span>
+        <div class="pdf-modal-btn-text">
+          <strong>PDF Mensuel</strong>
+          <span>Récapitulatif, stats par type, kilométrage facturé</span>
+        </div>
+      </button>
+
+      <button class="pdf-modal-btn" id="btn-choice-journalier">
+        <span class="pdf-modal-btn-icon">📋</span>
+        <div class="pdf-modal-btn-text">
+          <strong>PDF Journalier</strong>
+          <span>Sélectionner une ou plusieurs dates</span>
+        </div>
+      </button>
+
+      <button class="pdf-modal-cancel" id="btn-modal-cancel">Annuler</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL : Sélecteur de dates PDF journalier ===== -->
+  <div id="modal-date-picker" class="pdf-modal-overlay" role="dialog" aria-modal="true">
+    <div class="date-picker-modal">
+      <div class="pdf-modal-handle"></div>
+      <p class="date-picker-title">📋 PDF Journalier</p>
+      <p class="date-picker-sub">Sélectionnez une ou plusieurs journées</p>
+      <div class="date-picker-list" id="date-picker-list"></div>
+      <div class="date-picker-actions">
+        <button class="btn-secondary" id="btn-datepicker-cancel">Annuler</button>
+        <button class="btn-primary" id="btn-datepicker-confirm">
+          <span class="btn-icon">📄</span> Générer PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================== PAGE: FORMULAIRE ===================== -->
+  <div id="page-form" class="page">
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="back-btn" id="btn-back-form" aria-label="Retour">‹</button>
+        <h2 class="page-title" id="form-page-title">Nouvelle mission</h2>
+        <div class="spacer"></div>
+      </div>
+    </header>
+
+    <main class="form-main">
+      <div class="form-card glass-card" id="form-card">
+
+        <form id="mission-form" novalidate>
+          <!-- Champ caché : ID pour édition -->
+          <input type="hidden" id="field-id" />
+
+          <!-- Date -->
+          <div class="form-group">
+            <label for="field-date">📅 Date</label>
+            <input type="date" id="field-date" class="form-input" required />
+          </div>
+
+          <!-- Numéro -->
+          <div class="form-group">
+            <label for="field-numero">🔢 Numéro</label>
+            <input type="text" id="field-numero" class="form-input" placeholder="Ex: 2025-001" required />
+          </div>
+
+          <!-- Type de mission -->
+          <div class="form-group">
+            <label for="field-mission">🎯 Mission</label>
+            <select id="field-mission" class="form-input" required>
+              <option value="">-- Choisir --</option>
+              <option value="INST-M">INST-M — Inst. Maison (98,00 €)</option>
+              <option value="INST-A">INST-A — Inst. Appartement (81,76 €)</option>
+              <option value="INST-P">INST-P — Inst. Pro (92,82 €)</option>
+              <option value="SAV">SAV — Service après-vente (33,11 €)</option>
+              <option value="RESI">RESI — Résiliation (22,05 €)</option>
+              <option value="IAN">IAN — Inspection annuelle (44,10 €)</option>
+              <option value="SAN">SAN — Sans alarme (7,35 €)</option>
+            </select>
+          </div>
+
+          <!-- Extensions -->
+          <div class="form-group extensions-group">
+            <label class="ext-title">🔧 Extensions</label>
+            <div class="ext-grid">
+
+              <div class="ext-item">
+                <label for="field-codo">CO-DO</label>
+                <select id="field-codo" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4">4</option>
+                  <option value="5">5</option><option value="6">6</option>
+                  <option value="7">7</option><option value="8">8</option>
+                  <option value="9">9</option><option value="10">10</option>
+                  <option value="11">11</option><option value="12">12</option>
+                  <option value="13">13</option><option value="14">14</option>
+                  <option value="15">15</option><option value="16">16</option>
+                  <option value="17">17</option><option value="18">18</option>
+                  <option value="19">19</option><option value="20">20</option>
+                </select>
+                <span class="ext-price">5,88 €/u</span>
+              </div>
+
+              <div class="ext-item">
+                <label for="field-clavier">Clavier</label>
+                <select id="field-clavier" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4">4</option>
+                </select>
+                <span class="ext-price">8,26 €/u</span>
+              </div>
+
+              <div class="ext-item">
+                <label for="field-se">SE</label>
+                <select id="field-se" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option><option value="2">2</option>
+                </select>
+                <span class="ext-price">13,86 €/u</span>
+              </div>
+
+              <div class="ext-item">
+                <label for="field-gsm">GSM</label>
+                <select id="field-gsm" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                </select>
+                <span class="ext-price">13,86 €/u</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Kilométrage -->
+          <div class="form-group">
+            <label for="field-km">🚗 Kilométrage (km)</label>
+            <input type="number" id="field-km" class="form-input" min="0" placeholder="0" value="0" />
+          </div>
+
+          <!-- Champ IAN : raison d'annulation (affiché uniquement si mission = IAN) -->
+          <div class="form-group" id="field-ian-group" style="display:none">
+            <label for="field-ian-raison">🚫 Raison d'annulation</label>
+            <textarea id="field-ian-raison" class="form-input form-textarea"
+              rows="3" placeholder="Ex : Client absent, système non conforme…"></textarea>
+          </div>
+
+          <!-- Aperçu prix -->
+          <div class="price-preview glass-card" id="price-preview">
+            <span class="preview-label">Total estimé</span>
+            <span class="preview-amount" id="preview-amount">0,00 €</span>
+          </div>
+
+          <!-- Bouton submit -->
+          <button type="submit" class="btn-primary full-width" id="btn-save-mission">
+            <span class="btn-icon">💾</span>
+            Enregistrer
+          </button>
+
+        </form>
+
+        <!-- Spinner overlay -->
+        <div class="spinner-overlay" id="spinner-overlay">
+          <div class="spinner-ring"></div>
+          <p class="spinner-text">Enregistrement…</p>
+        </div>
+
+      </div>
+    </main>
+  </div><!-- /page-form -->
+
+
+  <!-- ===================== PAGE: RÉSULTAT JOURNALIER ===================== -->
+  <div id="page-day" class="page">
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="back-btn" id="btn-back-day" aria-label="Retour">‹</button>
+        <h2 class="page-title" id="day-page-title">Journée</h2>
+        <div class="spacer"></div>
+      </div>
+    </header>
+
+    <main class="day-main">
+      <div id="day-missions-list" class="day-missions-list">
+        <!-- Rempli par JS -->
+      </div>
+
+      <!-- Total journalier -->
+      <div class="day-total glass-card">
+        <span class="day-total-label">TOTAL CA JOURNALIER</span>
+        <span class="day-total-amount" id="day-total-amount">0,00 €</span>
+      </div>
+
+      <!-- Boutons -->
+      <div class="action-buttons">
+        <button class="btn-secondary" id="btn-accueil-from-day">
+          <span class="btn-icon">🏠</span>
+          Accueil
+        </button>
+        <button class="btn-primary" id="btn-pdf-journalier">
+          <span class="btn-icon">📄</span>
+          PDF Journalier
+        </button>
+      </div>
+    </main>
+  </div><!-- /page-day -->
+
+
+  <!-- ===================== PAGE: SYNTHÈSE PAR TYPE ===================== -->
+  <div id="page-type" class="page">
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="back-btn" id="btn-back-type" aria-label="Retour">‹</button>
+        <h2 class="page-title" id="type-page-title">INST-M</h2>
+        <div class="spacer"></div>
+      </div>
+    </header>
+
+    <main class="day-main">
+
+      <!-- Carte CA total du type -->
+      <div class="type-ca-card glass-card" id="type-ca-card">
+        <div class="type-ca-left">
+          <span class="type-ca-label">CA Total</span>
+          <span class="type-ca-amount" id="type-ca-amount">0,00 €</span>
+        </div>
+        <div class="type-ca-right">
+          <div class="type-stat-pill">
+            <span class="type-stat-n" id="type-mission-count">0</span>
+            <span class="type-stat-lbl">missions</span>
+          </div>
+          <div class="type-stat-pill">
+            <span class="type-stat-n" id="type-km-count">0 km</span>
+            <span class="type-stat-lbl">facturés</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone raison d'annulation IAN (visible uniquement pour IAN) -->
+      <div id="type-ian-block" class="ian-block glass-card" style="display:none">
+        <div class="ian-block-title">🚫 Raisons d'annulation</div>
+        <div id="type-ian-list" class="ian-list"></div>
+      </div>
+
+      <!-- Liste des missions du type -->
+      <div id="type-missions-list" class="day-missions-list"></div>
+
+      <!-- Bouton PDF type -->
+      <div class="action-buttons">
+        <button class="btn-primary full-width" id="btn-pdf-type">
+          <span class="btn-icon">📄</span>
+          Télécharger PDF
+        </button>
+      </div>
+
+    </main>
+  </div><!-- /page-type -->
+
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="pdf.js"></script>
+</body>
+</html>
