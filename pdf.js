@@ -1,5 +1,5 @@
 /* ============================================================
-   RECALARMZ — pdf.js
+   RECALARM — pdf.js
    Génération PDF propre : mensuel (synthèse) + journalier multi-dates
    ============================================================ */
 
@@ -26,7 +26,7 @@ const C = {
       visionneuse in-app dans une modale plein écran
    ============================================================ */
 function savePDF(doc, filename) {
-  const R        = window.RECALARMZ;
+  const R        = window.RECALARM;
   const pdfBlob  = doc.output('blob');
   const blobUrl  = URL.createObjectURL(pdfBlob);
 
@@ -215,7 +215,7 @@ function drawHeader(doc, titleRight, subtitleRight) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(...C.yellow);
-  doc.text('RECALARMZ', 14, 14);
+  doc.text('RECALARM', 14, 14);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(...C.cream);
@@ -249,7 +249,7 @@ function drawFooters(doc) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(...C.muted);
-    doc.text('RECALARMZ', 14, H - 3.5);
+    doc.text('RECALARM', 14, H - 3.5);
     doc.text('Page ' + i + ' / ' + total, W - 14, H - 3.5, { align: 'right' });
   }
 }
@@ -277,7 +277,7 @@ function sectionTitle(doc, text, y) {
    PDF MENSUEL — Synthèse uniquement
    ============================================================ */
 function generatePDFMensuel(year, month, missions) {
-  const R = window.RECALARMZ;
+  const R = window.RECALARM;
   if (!window.jspdf) { R.showToast('jsPDF non disponible', 'error'); return; }
 
   const doc  = newDoc();
@@ -429,7 +429,7 @@ function generatePDFMensuel(year, month, missions) {
   drawFooters(doc);
 
   const mStr = year + '-' + String(month + 1).padStart(2, '0');
-  const fname = 'RECALARMZ_mensuel_' + mStr + '.pdf';
+  const fname = 'RECALARM_mensuel_' + mStr + '.pdf';
   savePDF(doc, fname);
   R.showToast('PDF mensuel pret !', 'success');
 }
@@ -438,7 +438,7 @@ function generatePDFMensuel(year, month, missions) {
    PDF JOURNALIER — Multi-dates, détail complet
    ============================================================ */
 function generatePDFJournalierMulti(dates) {
-  const R = window.RECALARMZ;
+  const R = window.RECALARM;
   if (!window.jspdf) { R.showToast('jsPDF non disponible', 'error'); return; }
 
   const sortedDates = [...dates].sort();
@@ -558,8 +558,8 @@ function generatePDFJournalierMulti(dates) {
   drawFooters(doc);
 
   const fname = isSingle
-    ? 'RECALARMZ_journalier_' + sortedDates[0] + '.pdf'
-    : 'RECALARMZ_journalier_' + sortedDates[0] + '_au_' + sortedDates[sortedDates.length - 1] + '.pdf';
+    ? 'RECALARM_journalier_' + sortedDates[0] + '.pdf'
+    : 'RECALARM_journalier_' + sortedDates[0] + '_au_' + sortedDates[sortedDates.length - 1] + '.pdf';
   savePDF(doc, fname);
   R.showToast('PDF journalier pret !', 'success');
 }
@@ -570,7 +570,7 @@ function generatePDFJournalierMulti(dates) {
    + bloc raisons d'annulation pour IAN
    ============================================================ */
 function generatePDFType(type, year, month, missions) {
-  const R = window.RECALARMZ;
+  const R = window.RECALARM;
   if (!window.jspdf) { R.showToast('jsPDF non disponible', 'error'); return; }
   if (!missions || missions.length === 0) {
     R.showToast('Aucune mission ' + type + ' ce mois', 'error');
@@ -741,7 +741,7 @@ function generatePDFType(type, year, month, missions) {
   drawFooters(doc);
 
   const mStr  = year + '-' + String(month + 1).padStart(2, '0');
-  const fname = 'RECALARMZ_' + type + '_' + mStr + '.pdf';
+  const fname = 'RECALARM_' + type + '_' + mStr + '.pdf';
   savePDF(doc, fname);
   R.showToast('PDF ' + type + ' pret !', 'success');
 }

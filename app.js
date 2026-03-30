@@ -1,5 +1,5 @@
 /* ============================================================
-   RECALARMZ — app.js
+   RECALARM — app.js
    Logique principale : navigation, calculs, localStorage
    ============================================================ */
 
@@ -720,8 +720,8 @@ const TYPE_LABELS = {
   'INST-P': 'Installation Pro',
   'SAV':    'Service Après-Vente',
   'RESI':   'Résiliation',
-  'IAN':    'Intervention Annulée',
-  'SAN':    'Sans Alarme',
+  'IAN':    'Installation Annulée',
+  'SAN':    'SAV annulé',
 };
 
 function openTypePage(type) {
@@ -899,7 +899,7 @@ function openDatePicker() {
 
 /* ==================== EXPOSITION GLOBALE ==================== */
 // Fonctions accessibles depuis pdf.js
-window.RECALARMZ = {
+window.RECALARM = {
   getMissionsOfMonth,
   getMissionsOfDay,
   calculerMission,
