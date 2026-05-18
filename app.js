@@ -1,5 +1,5 @@
 /* ============================================================
-   RECALARM — app.js
+   RECALARMZ — app.js
    Logique principale : navigation, calculs, localStorage
    ============================================================ */
 
@@ -20,6 +20,8 @@ const TARIFS_EXT = {
   clavier: 8.26,
   se:     13.86,
   gsm:    13.86,
+  campaw: 32.90,
+  cam:    18.90,
 };
 
 const TARIF_KM = 0.34;
@@ -96,13 +98,14 @@ function calculerMission(m) {
   const clavPrix  = parseInt(m.clavier || 0) * TARIFS_EXT.clavier;
   const sePrix    = parseInt(m.se      || 0) * TARIFS_EXT.se;
   const gsmPrix   = parseInt(m.gsm     || 0) * TARIFS_EXT.gsm;
-  const extTotal  = codoPrix + clavPrix + sePrix + gsmPrix;
+  const campawPrix = parseInt(m.campaw || 0) * TARIFS_EXT.campaw;
+  const camPrix    = parseInt(m.cam    || 0) * TARIFS_EXT.cam;
+  const extTotal  = codoPrix + clavPrix + sePrix + gsmPrix + campawPrix + camPrix;
 
   const km = parseInt(m.km || 0);
   let kmFactures = 0;
 
   if (TYPES_INSTALLATION.includes(m.mission)) {
-    // Franchise 20 km pour les installations
     kmFactures = Math.max(0, km - FRANCHISE_KM);
   } else {
     kmFactures = km;
@@ -113,7 +116,7 @@ function calculerMission(m) {
 
   return {
     typePrix,
-    codoPrix,  clavPrix,  sePrix,  gsmPrix,
+    codoPrix, clavPrix, sePrix, gsmPrix, campawPrix, camPrix,
     extTotal,
     km, kmFactures, kmPrix,
     total,
@@ -273,10 +276,12 @@ function renderDashboard() {
   const counts = {};
   TYPES.forEach(t => counts[t] = 0);
   let totalKmFactures = 0;
+  let totalKmEuros    = 0;
   missions.forEach(m => {
     if (counts[m.mission] !== undefined) counts[m.mission]++;
-    // N'additionner que les km réellement facturés (hors franchise)
-    totalKmFactures += calculerMission(m).kmFactures;
+    const c = calculerMission(m);
+    totalKmFactures += c.kmFactures;
+    totalKmEuros    += c.kmPrix;
   });
 
   const grid = document.getElementById('stats-grid');
@@ -302,7 +307,8 @@ function renderDashboard() {
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openType(); });
   });
 
-  document.getElementById('total-km').textContent = totalKmFactures + ' km';
+  document.getElementById('total-km').textContent     = totalKmFactures + ' km';
+  document.getElementById('total-km-eur').textContent = formatEur(totalKmEuros);
 
   // Liste des journées
   const byDay = {};
@@ -375,10 +381,12 @@ function renderDayPage(dateISO) {
     const rows = [];
     rows.push({ label: `Mission ${m.mission}`, val: formatEur(c.typePrix) });
 
-    if (parseInt(m.codo)    > 0) rows.push({ label: `CO-DO × ${m.codo}`,    val: formatEur(c.codoPrix) });
+    if (parseInt(m.codo)    > 0) rows.push({ label: `CO-DO × ${m.codo}`,      val: formatEur(c.codoPrix) });
     if (parseInt(m.clavier) > 0) rows.push({ label: `Clavier × ${m.clavier}`, val: formatEur(c.clavPrix) });
-    if (parseInt(m.se)      > 0) rows.push({ label: `SE × ${m.se}`,          val: formatEur(c.sePrix) });
-    if (parseInt(m.gsm)     > 0) rows.push({ label: `GSM × ${m.gsm}`,        val: formatEur(c.gsmPrix) });
+    if (parseInt(m.se)      > 0) rows.push({ label: `SE × ${m.se}`,           val: formatEur(c.sePrix) });
+    if (parseInt(m.gsm)     > 0) rows.push({ label: `GSM × ${m.gsm}`,         val: formatEur(c.gsmPrix) });
+    if (parseInt(m.campaw)  > 0) rows.push({ label: `CAM+PAW × ${m.campaw}`,  val: formatEur(c.campawPrix) });
+    if (parseInt(m.cam)     > 0) rows.push({ label: `CAM × ${m.cam}`,         val: formatEur(c.camPrix) });
 
     if (c.km > 0) {
       if (TYPES_INSTALLATION.includes(m.mission) && c.km <= FRANCHISE_KM) {
@@ -428,8 +436,10 @@ function openAddMission() {
 
   // Réinitialiser le formulaire
   document.getElementById('mission-form').reset();
-  document.getElementById('field-id').value = '';
+  document.getElementById('field-id').value        = '';
   document.getElementById('field-ian-raison').value = '';
+  document.getElementById('field-campaw').value    = '0';
+  document.getElementById('field-cam').value       = '0';
 
   // Date par défaut = aujourd'hui
   document.getElementById('field-date').value = new Date().toISOString().slice(0, 10);
@@ -451,16 +461,18 @@ function openEditMission(id) {
   document.getElementById('btn-save-mission').innerHTML = '<span class="btn-icon">✏️</span> Mettre à jour';
 
   // Pré-remplir les champs
-  document.getElementById('field-id').value      = m.id;
-  document.getElementById('field-date').value    = m.date;
-  document.getElementById('field-numero').value  = m.numero      || '';
-  document.getElementById('field-mission').value = m.mission     || '';
-  document.getElementById('field-codo').value    = m.codo        || '0';
-  document.getElementById('field-clavier').value = m.clavier     || '0';
-  document.getElementById('field-se').value      = m.se          || '0';
-  document.getElementById('field-gsm').value     = m.gsm         || '0';
-  document.getElementById('field-km').value      = m.km          || '0';
-  document.getElementById('field-ian-raison').value = m.ianRaison || '';
+  document.getElementById('field-id').value            = m.id;
+  document.getElementById('field-date').value          = m.date;
+  document.getElementById('field-numero').value        = m.numero      || '';
+  document.getElementById('field-mission').value       = m.mission     || '';
+  document.getElementById('field-codo').value          = m.codo        || '0';
+  document.getElementById('field-clavier').value       = m.clavier     || '0';
+  document.getElementById('field-se').value            = m.se          || '0';
+  document.getElementById('field-gsm').value           = m.gsm         || '0';
+  document.getElementById('field-campaw').value        = m.campaw      || '0';
+  document.getElementById('field-cam').value           = m.cam         || '0';
+  document.getElementById('field-km').value            = m.km          || '0';
+  document.getElementById('field-ian-raison').value   = m.ianRaison   || '';
   toggleIANField();
 
   updatePreviewPrice();
@@ -511,6 +523,8 @@ function readFormData() {
     clavier:    document.getElementById('field-clavier').value,
     se:         document.getElementById('field-se').value,
     gsm:        document.getElementById('field-gsm').value,
+    campaw:     document.getElementById('field-campaw').value,
+    cam:        document.getElementById('field-cam').value,
     km:         document.getElementById('field-km').value       || '0',
     ianRaison:  document.getElementById('field-ian-raison').value.trim(),
   };
@@ -585,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* --- Aperçu prix en temps réel --- */
-  ['field-mission','field-codo','field-clavier','field-se','field-gsm','field-km']
+  ['field-mission','field-codo','field-clavier','field-se','field-gsm','field-campaw','field-cam','field-km']
     .forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', updatePreviewPrice);
@@ -720,8 +734,8 @@ const TYPE_LABELS = {
   'INST-P': 'Installation Pro',
   'SAV':    'Service Après-Vente',
   'RESI':   'Résiliation',
-  'IAN':    'Installation Annulée',
-  'SAN':    'SAV annulé',
+  'IAN':    'Intervention Annulée',
+  'SAN':    'Sans Alarme',
 };
 
 function openTypePage(type) {
@@ -783,6 +797,8 @@ function renderTypePage(type) {
     if (parseInt(m.clavier) > 0) rows.push({ label: 'Clavier × ' + m.clavier, val: formatEur(c.clavPrix) });
     if (parseInt(m.se)      > 0) rows.push({ label: 'SE × ' + m.se,           val: formatEur(c.sePrix) });
     if (parseInt(m.gsm)     > 0) rows.push({ label: 'GSM × ' + m.gsm,         val: formatEur(c.gsmPrix) });
+    if (parseInt(m.campaw)  > 0) rows.push({ label: 'CAM+PAW × ' + m.campaw,  val: formatEur(c.campawPrix) });
+    if (parseInt(m.cam)     > 0) rows.push({ label: 'CAM × ' + m.cam,         val: formatEur(c.camPrix) });
     if (c.km > 0) {
       if (TYPES_INSTALLATION.includes(m.mission) && c.km <= 20) {
         rows.push({ label: 'Kilométrage (' + c.km + ' km — franchise)', val: '0,00 €' });
@@ -899,7 +915,7 @@ function openDatePicker() {
 
 /* ==================== EXPOSITION GLOBALE ==================== */
 // Fonctions accessibles depuis pdf.js
-window.RECALARM = {
+window.RECALARMZ = {
   getMissionsOfMonth,
   getMissionsOfDay,
   calculerMission,

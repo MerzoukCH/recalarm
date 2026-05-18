@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#2D1B4E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="RECALARM - Suivi chiffre d'affaires alarmes" />
-  <title>RECALARM</title>
+  <meta name="description" content="RECALARMZ - Suivi chiffre d'affaires alarmes" />
+  <title>RECALARMZ</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,7 +66,10 @@
         <div class="km-stat glass-card" id="km-stat">
           <span class="km-icon">🚗</span>
           <span class="km-label">Kilomètres</span>
-          <span class="km-value" id="total-km">0 km</span>
+          <div class="km-values">
+            <span class="km-value" id="total-km">0 km</span>
+            <span class="km-eur" id="total-km-eur">0,00 €</span>
+          </div>
         </div>
       </section>
 
@@ -184,8 +187,8 @@
               <option value="INST-P">INST-P — Inst. Pro (92,82 €)</option>
               <option value="SAV">SAV — Service après-vente (33,11 €)</option>
               <option value="RESI">RESI — Résiliation (22,05 €)</option>
-              <option value="IAN">IAN — Installation annullée (44,10 €)</option>
-              <option value="SAN">SAN — SAV annulé (7,35 €)</option>
+              <option value="IAN">IAN — Inspection annuelle (44,10 €)</option>
+              <option value="SAN">SAN — Sans alarme (7,35 €)</option>
             </select>
           </div>
 
@@ -238,6 +241,28 @@
                   <option value="1">1</option>
                 </select>
                 <span class="ext-price">13,86 €/u</span>
+              </div>
+
+              <div class="ext-item">
+                <label for="field-campaw">CAM+PAW</label>
+                <select id="field-campaw" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4">4</option>
+                  <option value="5">5</option><option value="6">6</option>
+                </select>
+                <span class="ext-price">32,90 €/u</span>
+              </div>
+
+              <div class="ext-item">
+                <label for="field-cam">CAM</label>
+                <select id="field-cam" class="form-input-sm">
+                  <option value="0">0</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4">4</option>
+                  <option value="5">5</option><option value="6">6</option>
+                </select>
+                <span class="ext-price">18,90 €/u</span>
               </div>
 
             </div>
